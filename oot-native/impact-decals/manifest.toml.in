@@ -1,7 +1,9 @@
 id = "linkspan.impact_decals"
 name = "Impact Decals"
 version = "0.2.0"
-api = ">=0.5.0 <0.6.0"
+api = ">=1.0.0 <2.0.0"
+# SDK v1 (D18): motor do upstream; o mod não usa limites nem tipos alargados do Unbound.
+engine = "upstream"
 entrypoint = "main.lua"
 games = ["oot"]
 kind = "core_extension"

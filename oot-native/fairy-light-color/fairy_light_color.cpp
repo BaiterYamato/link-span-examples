@@ -149,6 +149,6 @@ void SHIP_NATIVE_CALL Shutdown(void* instance) {
 } // namespace
 
 extern "C" SHIP_NATIVE_EXPORT const ShipNativeDescriptor* SHIP_NATIVE_CALL ShipNative_Query(void) {
-    static const ShipNativeDescriptor descriptor{sizeof(ShipNativeDescriptor), SHIP_NATIVE_ABI_MAJOR, 2u, Init, Shutdown};
+    static const ShipNativeDescriptor descriptor{sizeof(ShipNativeDescriptor), SHIP_NATIVE_ABI_MAJOR, 4u, Init, Shutdown}; // SDK v1 D15: ABI 1.4 (host_layout_id)
     return &descriptor;
 }

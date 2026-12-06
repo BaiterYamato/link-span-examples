@@ -16,7 +16,13 @@ if (-not (Test-Path -LiteralPath $dll -PathType Leaf)) { throw "DLL not found: $
 $layoutMatch = [regex]::Match((Get-Content -LiteralPath $LayoutHeader -Raw), 'LINKSPAN_OOT_LAYOUT_ID "([0-9a-f]{64})"')
 if (-not $layoutMatch.Success) { throw "Layout id not found in $LayoutHeader" }
 $layout = $layoutMatch.Groups[1].Value.Substring(0, 8)
-$version = [regex]::Match((Get-Content -LiteralPath (Join-Path $root 'manifest.toml') -Raw), 'version = "([^"]+)"').Groups[1].Value
+$manifestText = Get-Content -LiteralPath (Join-Path $root 'manifest.toml') -Raw
+$version = [regex]::Match($manifestText, 'version = "([^"]+)"').Groups[1].Value
+# SDK v1 (D15): o host_layout_id do manifesto tem de ser o do SDK contra o qual a DLL foi compilada.
+$declared = [regex]::Match($manifestText, '(?m)^host_layout_id = "([0-9a-f]{64})"').Groups[1].Value
+if ($declared -ne $layoutMatch.Groups[1].Value) {
+    throw "manifest.toml host_layout_id ($declared) differs from $LayoutHeader ($($layoutMatch.Groups[1].Value))"
+}
 
 $out = Join-Path $root 'package'
 $stage = Join-Path $out 'staging'
