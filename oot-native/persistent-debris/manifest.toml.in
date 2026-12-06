@@ -1,0 +1,17 @@
+id = "linkspan.persistent_debris"
+name = "Persistent Debris"
+version = "0.2.0"
+api = ">=0.5.0 <0.6.0"
+entrypoint = "main.lua"
+games = ["oot"]
+kind = "core_extension"
+load_phase = "pre_game"
+
+# Contrato gráfico V1 (HOST-SLIM-002 A1): oot.graphics.effect TRANSFORM (fragmento consumível, com
+# ShipOotDisplayListRefV1 retida) e OBSERVE (explosão), tick CONSUMERS (2000), oot.graphics.world_draw com
+# linkspan.oot.environment display_list_resident antes de cada desenho, linkspan.oot.world e linkspan.oot.render V3.
+[provider]
+abi_version = "1.4"
+@PROVIDER_PLATFORM@ = "provider/@PROVIDER_LIBRARY@"
+# Placeholder: o valor final sai do build do SDK da A2.
+host_layout_id = "@OOT_NATIVE_LAYOUT_ID@"
