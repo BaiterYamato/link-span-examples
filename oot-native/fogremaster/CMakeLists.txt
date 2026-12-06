@@ -87,3 +87,26 @@ configure_file("../../LICENSE" "${CMAKE_BINARY_DIR}/mod/LICENSE" COPYONLY)
 
 enable_testing()
 add_fog_field_tests()
+
+# SDK v1 (D5): perfil de ar do dossel enviado ao host (fog_air.h). Só com um SDK que publica o perfil.
+include(CheckCXXSourceCompiles)
+if(TARGET LinkSpan::OotSdk)
+    get_target_property(FOGREMASTER_SDK_INCLUDES LinkSpan::OotSdk INTERFACE_INCLUDE_DIRECTORIES)
+else()
+    set(FOGREMASTER_SDK_INCLUDES ${OOT_NATIVE_INCLUDE_DIRS})
+endif()
+set(CMAKE_REQUIRED_INCLUDES ${FOGREMASTER_SDK_INCLUDES})
+check_cxx_source_compiles("#include \"oot_fog.h\"
+#ifndef LINKSPAN_OOT_FOG_FLOW_AIR_PROFILE
+#error sem perfil de ar
+#endif
+int main() { return 0; }" FOGREMASTER_SDK_AIR_PROFILE)
+unset(CMAKE_REQUIRED_INCLUDES)
+if(FOGREMASTER_SDK_AIR_PROFILE)
+    add_executable(fog_air_tests fog_air_tests.cpp)
+    target_include_directories(fog_air_tests SYSTEM PRIVATE ${FOGREMASTER_SDK_INCLUDES})
+    if(MSVC)
+        target_compile_options(fog_air_tests PRIVATE /W4 /WX /utf-8)
+    endif()
+    add_test(NAME fog_air COMMAND fog_air_tests)
+endif()

@@ -1,0 +1,17 @@
+{
+  "version": 3,
+  "shaderModel": 5,
+  "passes": [
+    {
+      "name": "snapshots",
+      "file": "shaders/snapshots.hlsl",
+      "inputs": ["scene", "scene.depth"],
+      "snapshotBindings": {
+        "b5": "linkspan.water_ripple/ripple",
+        "t4": "linkspan.water_ripple/field",
+        "b6": "linkspan.world_weather/weather",
+        "b7": "linkspan.impact_decals/decals"
+      }
+    }
+  ]
+}

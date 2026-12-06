@@ -1,0 +1,2 @@
+-- Câmera livre de debug: toda a lógica está no provider nativo (provider/fly_camera.dll).
+-- F8 (ou gDeveloperTools.FlyCameraToggle=1 no console) liga e desliga com o modo debug ativo e Link parado no chão.

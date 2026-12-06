@@ -1,0 +1,61 @@
+cmake_minimum_required(VERSION 3.26)
+project(FlyCamera LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+
+set(OOT_NATIVE_SDK "" CACHE FILEPATH "CMake do SDK nativo OoT")
+if(NOT EXISTS "${OOT_NATIVE_SDK}")
+    message(FATAL_ERROR "Informe -DOOT_NATIVE_SDK=<SDK>/OotNativeSdk.cmake")
+endif()
+include("${OOT_NATIVE_SDK}")
+if(NOT CMAKE_SIZEOF_VOID_P EQUAL 8)
+    message(FATAL_ERROR "Use um SDK nativo OoT de 64 bits")
+endif()
+
+# Núcleo sem Win32: controlador, testado com serviços e plataforma falsos.
+add_library(fly_camera_core STATIC fly_camera_core.cpp)
+target_include_directories(fly_camera_core PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
+if(TARGET LinkSpan::OotSdk)
+    target_link_libraries(fly_camera_core PUBLIC LinkSpan::OotSdk)
+else()
+    target_include_directories(fly_camera_core SYSTEM PUBLIC ${OOT_NATIVE_INCLUDE_DIRS})
+    target_compile_definitions(fly_camera_core PUBLIC ${OOT_NATIVE_COMPILE_DEFINITIONS})
+endif()
+set_target_properties(fly_camera_core PROPERTIES POSITION_INDEPENDENT_CODE ON)
+
+add_library(fly_camera SHARED provider.cpp)
+target_link_libraries(fly_camera PRIVATE fly_camera_core)
+set_target_properties(fly_camera PROPERTIES PREFIX ""
+    RUNTIME_OUTPUT_DIRECTORY "$<1:${CMAKE_BINARY_DIR}/mod/provider>"
+    LIBRARY_OUTPUT_DIRECTORY "$<1:${CMAKE_BINARY_DIR}/mod/provider>")
+if(MSVC)
+    target_compile_options(fly_camera_core PRIVATE /W4 /WX /utf-8)
+    target_compile_options(fly_camera PRIVATE /W4 /WX /utf-8)
+endif()
+
+if(WIN32)
+    set(FLY_CAMERA_PLATFORM win64)
+    set(FLY_CAMERA_LIBRARY fly_camera.dll)
+else()
+    message(WARNING "A câmera livre só lê teclado e mouse no Windows; em outro sistema o provider recusa o init")
+    set(FLY_CAMERA_PLATFORM linux64)
+    set(FLY_CAMERA_LIBRARY fly_camera.so)
+endif()
+configure_file(manifest.toml.in "${CMAKE_BINARY_DIR}/mod/manifest.toml" @ONLY)
+configure_file(main.lua "${CMAKE_BINARY_DIR}/mod/main.lua" COPYONLY)
+
+enable_testing()
+add_executable(fly_camera_tests tests/fly_camera_tests.cpp)
+target_link_libraries(fly_camera_tests PRIVATE fly_camera_core)
+if(MSVC)
+    target_compile_options(fly_camera_tests PRIVATE /W4 /WX /utf-8)
+endif()
+add_test(NAME fly_camera COMMAND fly_camera_tests)
+
+# O provider exporta ShipNative_Query e recusa um runtime sem ABI 1.2.
+add_executable(fly_camera_provider_tests tests/provider_tests.cpp)
+target_link_libraries(fly_camera_provider_tests PRIVATE fly_camera_core)
+add_dependencies(fly_camera_provider_tests fly_camera)
+add_test(NAME fly_camera_provider COMMAND fly_camera_provider_tests $<TARGET_FILE:fly_camera>)

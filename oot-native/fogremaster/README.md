@@ -19,6 +19,10 @@ Mod nativo de névoa rasteira interativa para OoT, com pacote Windows x64 e buil
 
 Abra **Esc → Mods → FogreMaster**. O painel controla a névoa interativa, o desenho volumétrico, a simulação e as partículas na GPU. Densidade e força dos ataques variam de 25% a 200%, com padrão de 100%. **Duração do empurrão (ms)** distribui a força dos próximos golpes por 150 a 1.000 ms, com padrão de 450 ms. **Elevação nos ataques** vai de 0 a 200%, com padrão de 100%. **Iluminação local da névoa** aplica a cor de luzes como tochas. A qualidade oferece o padrão do host, resolução cheia, meia resolução e meia resolução com reprojeção.
 
+**Giro do detalhe (u/s)** limita a velocidade com que o desenho fino do volume segue o fluxo da grade fina. Vai de 5 a 200 u/s, com padrão de 33 u/s, equivalente ao teto original de 120 u por ciclo de 72 ticks. Valores altos acompanham golpes rápidos, mas podem borrar o vão aberto. A preferência fica no `ship.storage` do mod. Com o mod ativo, o valor vai como override de sessão (`linkspan.render.gDeveloperTools.FogFlowDetailMaxSpeed`), que o host guarda só em memória e a libultraship lê no lugar da CVar genérica `gDeveloperTools.FogFlowDetailMaxSpeed`. A CVar e a config do host não mudam, nem quando outra opção é salva. O override some ao descarregar o mod. Sem o mod, ou num host sem override de sessão, vale a CVar manual; em 0, a libultraship usa o mesmo padrão.
+
+Para comparações A/B, `set gDeveloperTools.FogFlowCycleTicks <36–480>` troca a duração do ciclo do flow map da grade fina. O padrão é 0, que equivale a 240 ticks. Ciclos longos repetem menos o padrão, mas deslocam mais o detalhe quando a velocidade muda.
+
 **Cor da névoa acompanha a cena** segue a iluminação ambiente suavizada. **Partículas na GPU** tem controle próprio e depende do caminho GPU suportado pelo host.
 
 **Logs de calibração** começa desligado. Ao ativar, o mod registra mudanças do vento base, as primeiras amostras de luz, golpes e pousos e os primeiros valores não nulos dos contadores observados. Os resultados de configuração, avisos de erro e a hotkey `fogremaster_stats` continuam disponíveis com a preferência desligada.
@@ -49,6 +53,19 @@ Use os nomes abaixo com o prefixo `gDeveloperTools.` no console. Por exemplo, `s
 | `FogreStableCurl` | 0 | Intensidade de curl-noise em unidades/s², limitada a 0–200. |
 | `FogreStableWisps` | 110 | Contraste percentual dos fiapos no campo de repouso. |
 | `FogreStableWispScale` | 180 | Escala espacial dos fiapos em unidades, com mínimo de 20. |
+
+## Ar do dossel de Kokiri (SDK v1)
+
+Com o SDK v1, o host não guarda mais a faixa de ar, a fase do sol nem o feixe do dossel. Na sala 0 de Kokiri, quando o host anuncia `LINKSPAN_OOT_FOG_FLOW_AIR_PROFILE`, o mod envia esses valores no perfil de ar do flow V2 (`fog_air.h`). Os números e os CVars são os mesmos de antes; agora quem os lê é o mod:
+
+| CVar (`gDeveloperTools.`) | Padrão | Efeito |
+|---|---|---|
+| `FogreKokiriAirProfile` | 1 | 0 tira a faixa de ar de 56 unidades em volta do dossel. |
+| `FogreKokiriAirPhase` | 1 | 0 deixa a luz do sol isotrópica na faixa (senão, fase 0,55). |
+| `FogreKokiriBeamGain` | 100 | Ganho percentual do sol na faixa, de 100 a 300. |
+| `FogreKokiriShaftStrength` | 0 | Força percentual do feixe pela abertura acima do lago, de 0 a 300. |
+
+Com dossel ou feixe ligado, o mod pede ao host a geometria solar da sala, que não tem o céu normal. Num host sem o bit, o mod não envia o perfil e o dossel fica sem a faixa de ar.
 
 ## Build e pacote Windows
 

@@ -1,0 +1,23 @@
+id = "linkspan.detached_leaves"
+name = "Detached Leaves"
+version = "0.2.0"
+api = ">=1.0.0 <2.0.0"
+# SDK v1 (D18): motor do upstream; o mod não usa limites nem tipos alargados do Unbound.
+engine = "upstream"
+entrypoint = "main.lua"
+games = ["oot"]
+kind = "core_extension"
+load_phase = "pre_game"
+
+# Vento opcional: lê linkspan.world_weather/weather se o mod estiver instalado (sem ele, vento zero).
+[load]
+after = ["linkspan.world_weather"]
+
+# Contrato gráfico V1 (HOST-SLIM-002 A1): oot.graphics.effect TRANSFORM (pontas de arbusto e folha de árvore,
+# consumíveis), tick CONSUMERS (2000), oot.graphics.world_draw, linkspan.oot.world, linkspan.oot.render V3 e
+# linkspan.detached_leaves/water_touches (BYTES, registros de 16 bytes) para o mod de água.
+[provider]
+abi_version = "1.4"
+@PROVIDER_PLATFORM@ = "provider/@PROVIDER_LIBRARY@"
+# Placeholder: o valor final sai do build do SDK da A2.
+host_layout_id = "@OOT_NATIVE_LAYOUT_ID@"

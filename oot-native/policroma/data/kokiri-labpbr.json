@@ -1,0 +1,55 @@
+{
+  "source": "libultraship 80c41ecd include/fast/labpbr_kokiri.h; regras em src/fast/interpreter.cpp FindKokiriLabPbrSurface e src/fast/backends/gfx_direct3d11.cpp LoadKokiriLabPbrMaps",
+  "match": {
+    "textureType": "RGBA16bpp",
+    "hByteScale": 1.0,
+    "vPixelScale": 1.0,
+    "rejectFlags": ["TEX_FLAG_LOAD_AS_RAW", "TEX_FLAG_LOAD_AS_IMG"],
+    "tileEqualsTexture": true,
+    "exactFields": ["texture", "width", "height", "clampT", "textureEdge"]
+  },
+  "maps": {
+    "hostDirectory": "<appDirectory>/materials",
+    "normal": "{maps}_n.png",
+    "specular": "{maps}_s.png",
+    "requireBoth": true
+  },
+  "surfaces": [
+    {
+      "material": "Floor",
+      "texture": "scenes/shared/spot04_scene/spot04_sceneTex_010618",
+      "maps": "kokiri-floor",
+      "width": 32,
+      "height": 32,
+      "clampT": false,
+      "textureEdge": false
+    },
+    {
+      "material": "Stone",
+      "texture": "scenes/shared/spot04_scene/spot04_room_0Tex_00C708",
+      "maps": "kokiri-stone",
+      "width": 32,
+      "height": 16,
+      "clampT": false,
+      "textureEdge": false
+    },
+    {
+      "material": "Wood",
+      "texture": "scenes/shared/spot04_scene/spot04_room_0Tex_00D508",
+      "maps": "kokiri-wood",
+      "width": 16,
+      "height": 32,
+      "clampT": true,
+      "textureEdge": true
+    },
+    {
+      "material": "Vegetation",
+      "texture": "scenes/shared/spot04_scene/spot04_room_0Tex_010D08",
+      "maps": "kokiri-vegetation",
+      "width": 32,
+      "height": 64,
+      "clampT": true,
+      "textureEdge": true
+    }
+  ]
+}

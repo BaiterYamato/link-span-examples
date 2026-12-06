@@ -1,0 +1,18 @@
+id = "linkspan.world_weather"
+name = "World Weather"
+version = "0.2.0"
+api = ">=1.0.0 <2.0.0"
+# SDK v1 (D18): motor do upstream; o mod não usa limites nem tipos alargados do Unbound.
+engine = "upstream"
+entrypoint = "main.lua"
+games = ["oot"]
+kind = "core_extension"
+load_phase = "pre_game"
+
+# Contrato gráfico V1 (HOST-SLIM-002 A1): linkspan.oot.environment e linkspan.oot.snapshots,
+# tick em oot.play.update nas faixas WIND (3000) e SURFACE (0). Publica linkspan.world_weather/weather (b6).
+[provider]
+abi_version = "1.4"
+@PROVIDER_PLATFORM@ = "provider/@PROVIDER_LIBRARY@"
+# Placeholder: o valor final sai do build do SDK da A2.
+host_layout_id = "@OOT_NATIVE_LAYOUT_ID@"

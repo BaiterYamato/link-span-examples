@@ -39,6 +39,7 @@ float cliffFitReach(bool fluidDetail, float linkDistance, float inner, float out
 
 #include "oot_engine.h"
 #include "oot_fog.h"
+#include "fog_air.h"
 #include "oot_hooks.h"
 #include "oot_layout_id.h"
 #include "oot_render.h"
@@ -50,6 +51,12 @@ float cliffFitReach(bool fluidDetail, float linkDistance, float inner, float out
 
 namespace {
 constexpr char FogQualitySetting[] = "gDeveloperTools.FogVolumeQuality";
+// Teto de velocidade com que o detalhe do volume segue o fluxo da grade fina (u/s; 0 = padrão da libultraship, que
+// equivale aos 120 u por ciclo de 72 ticks originais). Acima dele o golpe borraria o ruído sobre o vão. Vai como
+// override de sessão do renderer: o host guarda só em memória e a libultraship lê no lugar da CVar
+// gDeveloperTools.FogFlowDetailMaxSpeed, que fica intocada na config. A preferência durável é o ship.storage do main.lua.
+constexpr char FlowDetailSpeedSetting[] = "linkspan.render.gDeveloperTools.FogFlowDetailMaxSpeed";
+constexpr int FlowDetailSpeedDefault = 33, FlowDetailSpeedMin = 5, FlowDetailSpeedMax = 200;
 // 0.28.1: a grade da vila segue o Link com células de 40 u (eram 80 u presas à vila). 24 x 40 = 960 u fica abaixo
 // dos 1024 u em que o shader do host troca para o perfil largo, então a vila usa o mesmo perfil de Lost Woods: piso
 // interpolado entre células e detalhe fino. Com 80 u cada terraço virava uma folha reta de névoa, e o menor vórtice
@@ -214,6 +221,7 @@ struct Fog {
     std::array<bool, fog::Side * fog::Side> groundValid{};
     int attackTicks{fog::DefaultAttackTicks};
     int quality{-1}, hostQuality{1};
+    int flowDetailSpeed{0}; // 0 = override de sessão não aplicado (u/s)
     unsigned draws{}, bodyTicks{}, actorTicks{}, cuts{};
     unsigned cylinders{}, spheres{}, quads{}, enemyAttacks{};
     unsigned volumes{}, spins{};
@@ -1104,6 +1112,25 @@ bool submitVillage(Fog& mod, PlayState* play, const fogcolor::Rgb& color, float 
             flow.detail = &detail;
         }
     }
+#ifdef LINKSPAN_OOT_FOG_FLOW_AIR_PROFILE
+    // SDK v1 (D5): o ar do dossel sai do host; o mod envia os valores no perfil de ar (fog_air.h).
+    ShipOotFogAirProfileV1 air{};
+    if (features & LINKSPAN_OOT_FOG_FLOW_AIR_PROFILE) {
+        fogair::Settings settings;
+        settings.profile = windSetting(mod, fogair::ProfileSetting, 1);
+        settings.phase = windSetting(mod, fogair::PhaseSetting, 1);
+        settings.beamGain = windSetting(mod, fogair::BeamGainSetting, 100);
+        settings.shaft = windSetting(mod, fogair::ShaftSetting, 0);
+        settings.canopy = windSetting(mod, CanopySetting, 0);
+        settings.canopyCells = canopyCount != 0;
+        settings.mainRoom = play->roomCtx.curRoom.num == 0;
+        if (fogair::kokiriProfile(settings, air)) {
+            flow.size = sizeof(flow);
+            flow.flags |= LINKSPAN_OOT_FOG_FLOW_AIR_PROFILE;
+            flow.air_profile = &air;
+        }
+    }
+#endif
     if (mod.flow->submit_flow(play, &grid, &flow) != SHIP_NATIVE_OK) return false;
     mod.decks = canopyCount;
     return true;
@@ -1803,7 +1830,7 @@ ShipNativeStatus SHIP_NATIVE_CALL stats(void* user, const char*, uint32_t len, S
 ShipNativeStatus SHIP_NATIVE_CALL configure(void* user, const char* args, uint32_t len, ShipNativeWriteFn write,
                                              void* writer) {
     if (!args || !len || len > 96) return SHIP_NATIVE_INVALID_ARGUMENT;
-    int values[14]{0, 0, 0, 0, 0, 0, 0, 0, 100, 1, 1, 100, 100, 65};
+    int values[15]{0, 0, 0, 0, 0, 0, 0, 0, 100, 1, 1, 100, 100, 65, FlowDetailSpeedDefault};
     const char* end = args + len;
     const char* next = args;
     for (size_t i = 0; i < std::size(values); ++i) {
@@ -1818,11 +1845,11 @@ ShipNativeStatus SHIP_NATIVE_CALL configure(void* user, const char* args, uint32
         }
     }
     const auto [enabled, volume, compute, particles, density, attack, pushMs, quality, lift, lights, sceneColor,
-                height, speed, dispersion] = values;
+                height, speed, dispersion, flowDetail] = values;
     if ((enabled & ~1) || (volume & ~1) || (compute & ~1) || (particles & ~1) || (lights & ~1) || (sceneColor & ~1) ||
         density < 25 || density > 200 || attack < 25 || attack > 200 || quality < -1 || quality > 2 ||
         lift < 0 || lift > 200 || height < 35 || height > 250 || speed < 0 || speed > 250 ||
-        dispersion < 0 || dispersion > 100 ||
+        dispersion < 0 || dispersion > 100 || flowDetail < FlowDetailSpeedMin || flowDetail > FlowDetailSpeedMax ||
         pushMs < fog::MinAttackTicks * fog::AttackTickMilliseconds ||
         pushMs > fog::MaxAttackTicks * fog::AttackTickMilliseconds) {
         return SHIP_NATIVE_INVALID_ARGUMENT;
@@ -1836,6 +1863,14 @@ ShipNativeStatus SHIP_NATIVE_CALL configure(void* user, const char* args, uint32
         const auto result = mod.movement->set_setting_int(FogQualitySetting, quality < 0 ? mod.hostQuality : quality);
         if (result != SHIP_NATIVE_OK) return result;
         mod.quality = quality;
+    }
+    // Host sem override de sessão devolve o fallback -1: o slider não age e vale a CVar manual ou o padrão, sem que o mod
+    // grave nada na config (lá o set cairia numa CVar persistente).
+    if (flowDetail != mod.flowDetailSpeed && mod.movement && mod.movement->get_setting_int &&
+        mod.movement->set_setting_int && mod.movement->get_setting_int(FlowDetailSpeedSetting, -1) >= 0) {
+        const auto result = mod.movement->set_setting_int(FlowDetailSpeedSetting, flowDetail);
+        if (result != SHIP_NATIVE_OK) return result;
+        mod.flowDetailSpeed = flowDetail;
     }
     if (mod.enabled != bool(enabled)) {
         mod.weaponActive = false;
@@ -1941,6 +1976,7 @@ void SHIP_NATIVE_CALL shutdown(void* instance) {
     if (mod->quality >= 0 && mod->movement->get_setting_int(FogQualitySetting, -1) == mod->quality) {
         mod->movement->set_setting_int(FogQualitySetting, mod->hostQuality);
     }
+    if (mod->flowDetailSpeed > 0) mod->movement->set_setting_int(FlowDetailSpeedSetting, 0);
     delete mod;
 }
 } // namespace

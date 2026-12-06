@@ -1,0 +1,53 @@
+{
+  "contract": "linkspan.oot.materials V1 (graphics-contract.md:205-239)",
+  "vfsPrefix": "mod/linkspan.labpbr_pilot/materials/",
+  "maps": {
+    "normal": "{maps}_n.png",
+    "specular": "{maps}_s.png",
+    "requireBoth": true,
+    "missingFallback": "neutral"
+  },
+  "flags": {
+    "CLAMP_U": 1,
+    "CLAMP_V": 2,
+    "ALPHA_CUTOUT": 4
+  },
+  "surfaces": [
+    {
+      "material": "Floor",
+      "texture": "scenes/shared/spot04_scene/spot04_sceneTex_010618",
+      "maps": "kokiri-floor",
+      "width": 32,
+      "height": 32,
+      "clampV": false,
+      "alphaCutout": false
+    },
+    {
+      "material": "Stone",
+      "texture": "scenes/shared/spot04_scene/spot04_room_0Tex_00C708",
+      "maps": "kokiri-stone",
+      "width": 32,
+      "height": 16,
+      "clampV": false,
+      "alphaCutout": false
+    },
+    {
+      "material": "Wood",
+      "texture": "scenes/shared/spot04_scene/spot04_room_0Tex_00D508",
+      "maps": "kokiri-wood",
+      "width": 16,
+      "height": 32,
+      "clampV": true,
+      "alphaCutout": true
+    },
+    {
+      "material": "Vegetation",
+      "texture": "scenes/shared/spot04_scene/spot04_room_0Tex_010D08",
+      "maps": "kokiri-vegetation",
+      "width": 32,
+      "height": 64,
+      "clampV": true,
+      "alphaCutout": true
+    }
+  ]
+}

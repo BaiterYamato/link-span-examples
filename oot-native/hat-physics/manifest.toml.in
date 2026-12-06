@@ -1,0 +1,23 @@
+id = "linkspan.hat_physics"
+name = "Hat Physics"
+version = "0.2.0"
+api = ">=1.0.0 <2.0.0"
+# SDK v1 (D18): motor do upstream; o mod não usa limites nem tipos alargados do Unbound.
+engine = "upstream"
+entrypoint = "main.lua"
+games = ["oot"]
+kind = "core_extension"
+load_phase = "pre_game"
+
+# Vento opcional: lê linkspan.world_weather/weather se o mod estiver instalado (sem ele, vento zero).
+[load]
+after = ["linkspan.world_weather"]
+
+# Contrato gráfico V1 (HOST-SLIM-002 A1): oot.player.limb_transform TRANSFORM (HEAD e HAT, só pos/rot),
+# tick CONSUMERS (2000), linkspan.oot.environment, linkspan.oot.world e linkspan.oot.snapshots (leitura do vento).
+# Idade por gSaveContext no catálogo público da ABI 1.4, que exige host_layout_id.
+[provider]
+abi_version = "1.4"
+@PROVIDER_PLATFORM@ = "provider/@PROVIDER_LIBRARY@"
+# Placeholder: o valor final sai do build do SDK da A2.
+host_layout_id = "@OOT_NATIVE_LAYOUT_ID@"

@@ -36,6 +36,11 @@ local controls = {
         step = 5, format = "%d%%", tooltip = "Velocidade do deslocamento ambiente (0% = parada até você interagir)." },
     { id = "dispersion", type = "slider_int", label = "Dispersão da névoa", default = 65, min = 0, max = 100,
         step = 5, format = "%d%%", tooltip = "Espalha a névoa de forma mais uniforme pelo cenário, reduzindo vãos e acúmulos." },
+    -- Ordem importa: apply() manda os valores nesta ordem para o configure do provider.
+    { id = "flow_detail", type = "slider_int", label = "Giro do detalhe (u/s)", default = 33, min = 5, max = 200,
+        step = 1, format = "%d u/s",
+        tooltip = "Velocidade máxima com que o desenho fino da névoa segue o fluxo. 33 equivale ao ajuste original; " ..
+            "valores altos acompanham golpes rápidos, mas podem borrar o vão aberto." },
     { id = "calibration_logs", type = "checkbox", label = "Logs de calibração", default = false,
         tooltip = "Registra vento, luz, golpes, pousos e contadores durante medições." },
 }

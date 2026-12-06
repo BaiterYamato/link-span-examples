@@ -1,0 +1,8 @@
+id = "linkspan.shaderpack_examples"
+name = "Shaderpack Examples"
+version = "0.1.0"
+api = ">=1.0.0 <2.0.0"
+# SDK v1 (D18): motor do upstream; o mod não usa limites nem tipos alargados do Unbound.
+engine = "upstream"
+entrypoint = "main.lua"
+games = ["oot"]

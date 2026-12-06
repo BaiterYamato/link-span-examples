@@ -1,0 +1,17 @@
+id = "linkspan.tools.fly_camera"
+name = "Fly Camera (debug tool)"
+version = "0.1.0"
+api = ">=1.0.0 <2.0.0"
+# SDK v1 (D18): motor do upstream; o mod não usa limites nem tipos alargados do Unbound.
+engine = "upstream"
+entrypoint = "main.lua"
+games = ["oot"]
+kind = "core_extension"
+load_phase = "pre_game"
+
+# Câmera livre de debug (F8), fora do host desde o SDK v1 (D5). Usa linkspan.oot.camera v1,
+# linkspan.oot.movement v1 (ajustes e "Link no chão") e os hooks oot.input.pad e oot.play.destroy da ABI 1.2;
+# não lê structs do jogo, então não declara host_layout_id.
+[provider]
+abi_version = "1.2"
+@FLY_CAMERA_PLATFORM@ = "provider/@FLY_CAMERA_LIBRARY@"
