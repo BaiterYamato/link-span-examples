@@ -39,6 +39,7 @@ float cliffFitReach(bool fluidDetail, float linkDistance, float inner, float out
 
 #include "oot_engine.h"
 #include "oot_fog.h"
+#include "fog_air.h"
 #include "oot_hooks.h"
 #include "oot_layout_id.h"
 #include "oot_render.h"
@@ -1111,6 +1112,25 @@ bool submitVillage(Fog& mod, PlayState* play, const fogcolor::Rgb& color, float 
             flow.detail = &detail;
         }
     }
+#ifdef LINKSPAN_OOT_FOG_FLOW_AIR_PROFILE
+    // SDK v1 (D5): o ar do dossel sai do host; o mod envia os valores no perfil de ar (fog_air.h).
+    ShipOotFogAirProfileV1 air{};
+    if (features & LINKSPAN_OOT_FOG_FLOW_AIR_PROFILE) {
+        fogair::Settings settings;
+        settings.profile = windSetting(mod, fogair::ProfileSetting, 1);
+        settings.phase = windSetting(mod, fogair::PhaseSetting, 1);
+        settings.beamGain = windSetting(mod, fogair::BeamGainSetting, 100);
+        settings.shaft = windSetting(mod, fogair::ShaftSetting, 0);
+        settings.canopy = windSetting(mod, CanopySetting, 0);
+        settings.canopyCells = canopyCount != 0;
+        settings.mainRoom = play->roomCtx.curRoom.num == 0;
+        if (fogair::kokiriProfile(settings, air)) {
+            flow.size = sizeof(flow);
+            flow.flags |= LINKSPAN_OOT_FOG_FLOW_AIR_PROFILE;
+            flow.air_profile = &air;
+        }
+    }
+#endif
     if (mod.flow->submit_flow(play, &grid, &flow) != SHIP_NATIVE_OK) return false;
     mod.decks = canopyCount;
     return true;

@@ -54,6 +54,19 @@ Use os nomes abaixo com o prefixo `gDeveloperTools.` no console. Por exemplo, `s
 | `FogreStableWisps` | 110 | Contraste percentual dos fiapos no campo de repouso. |
 | `FogreStableWispScale` | 180 | Escala espacial dos fiapos em unidades, com mínimo de 20. |
 
+## Ar do dossel de Kokiri (SDK v1)
+
+Com o SDK v1, o host não guarda mais a faixa de ar, a fase do sol nem o feixe do dossel. Na sala 0 de Kokiri, quando o host anuncia `LINKSPAN_OOT_FOG_FLOW_AIR_PROFILE`, o mod envia esses valores no perfil de ar do flow V2 (`fog_air.h`). Os números e os CVars são os mesmos de antes; agora quem os lê é o mod:
+
+| CVar (`gDeveloperTools.`) | Padrão | Efeito |
+|---|---|---|
+| `FogreKokiriAirProfile` | 1 | 0 tira a faixa de ar de 56 unidades em volta do dossel. |
+| `FogreKokiriAirPhase` | 1 | 0 deixa a luz do sol isotrópica na faixa (senão, fase 0,55). |
+| `FogreKokiriBeamGain` | 100 | Ganho percentual do sol na faixa, de 100 a 300. |
+| `FogreKokiriShaftStrength` | 0 | Força percentual do feixe pela abertura acima do lago, de 0 a 300. |
+
+Com dossel ou feixe ligado, o mod pede ao host a geometria solar da sala, que não tem o céu normal. Num host sem o bit, o mod não envia o perfil e o dossel fica sem a faixa de ar.
+
 ## Build e pacote Windows
 
 Use o SDK OoT com o mesmo layout do executável, o header `oot_fog.h` que define `LINKSPAN_OOT_FOG_FLOW_CPU_FIELD`, MSVC x64 e CMake 3.26 ou superior. O build experimental usa o layout `875d1455` do RC11. O serviço `linkspan.oot.fog` é opcional em runtime. A V2 recebe dois lotes de impulsos por tick e negocia as extensões com o host. A V1 desenha o volume com o campo em CPU. O pacote também usa as camadas nos hosts sem o serviço.
